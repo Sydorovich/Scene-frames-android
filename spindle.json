@@ -1,0 +1,8 @@
+{
+  "identifier":"scene_frames", "name":"Scene Frames", "version":"1.0.0",
+  "description":"Иллюстрации открытого чата без добавления в контекст модели.",
+  "author":"Sydor", "github":"https://github.com/", "homepage":"https://docs.lumiverse.chat/",
+  "minimum_lumiverse_version":"1.3.0",
+  "permissions":["generation","image_gen","chats","chat_mutation"],
+  "entry_backend":"dist/backend.js", "entry_frontend":"dist/frontend.js"
+}
