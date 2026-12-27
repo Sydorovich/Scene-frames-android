@@ -1,20 +1,19 @@
-# Scene Frames 1.0 · Android / Spindle
+# Scene Frames 1.1 · Lumiverse for Android
 
-Для Lumiverse 1.3.0. Сверено с исходниками Android nightly 0.3.5-nightly.20261226.91 (backend c22db50). Не самостоятельный APK.
+Install `https://github.com/Sydorovich/Scene-frames-android` via Extensions → Install from source, or select Update if already installed. Enable the extension and grant generation, image_gen, chats and chat_mutation. Requires Lumiverse 1.3.0.
 
-## Установка
-Распакуйте архив и поместите его содержимое в корень собственного GitHub-репозитория, включая dist и spindle.json. Поля github и homepage в локальной сборке — общие ссылки; замените их на URL репозитория перед публикацией. В Lumiverse → Extensions / Spindle → Install from source вставьте URL репозитория. Включите расширение и разрешите generation, chats, chat_mutation, image_gen. ZIP не является ссылкой для Install from source. Для подключения к удалённому серверу расширение устанавливается на нём.
+Select text and image connections, models, recent message depth and frame count in Frames. Save, then use Generate now or add Illustrations to the Quick Toolbar. Automatic generation starts off. Settings are local to the WebView and user account.
 
-## Настройка
-1. В боковой панели Кадры / Scene Frames выберите два профиля и модели. Если провайдер не отдаёт список моделей, доступна модель профиля. Параметры рендера берутся из профиля. Введите инструкцию, число кадров (1–5), глубину (1–200), сохраните.
-2. В редакторе Quick Toolbar выберите действие расширения «Иллюстрации: выкл». Это не вкладка «Кадры». Без закрепления доступно через Extras. Перечёркнутая иконка — авто выключено. При первом запуске авто выключено. Разовая кнопка «Нарисовать сейчас» работает независимо.
-3. Авто запускается только после нового обычного ответа в открытом чате. Не запускается на свайпах, регенерации, продолжении, собственных картинках или пока серия занята. Не включайте одновременно на нескольких устройствах, чтобы не оплачивать дубли. Настройки и переключатель локальны для пользователя в текущем WebView, не для отдельного чата.
+One text request plans 1–5 images. The extension adds English instructions matching the count. Custom instructions and the visible chat transcript are passed through as written. For a single image, return plain text. For a series, use a line containing only `<<<FRAME>>>` between prompts. Character pipes stay inside each prompt. Numbered lists, paragraphs and legacy JSON arrays are also accepted.
 
-Текстовая модель получает текст и имена последних видимых реплик пользователя и персонажей, без вложений, системных и скрытых сообщений. Один запрос планирует всю серию. Если JSON невалиден или промпты совпали, запросов на рисование не будет. Запросы изображений последовательные; при ошибке серия останавливается. Не закрывайте приложение до завершения. Отключение авто или смена чата останавливает следующие шаги; уже принятый запрос может стоить денег, а файл — остаться в галерее. Уже начатую публикацию отменить нельзя.
+Review or edit prompts lets you validate locally and generate from pasted text without another text request. Each image is billed separately. Turning auto off stops subsequent steps, not requests already sent. Images are posted as native attachments with `extra.hidden=true` from creation. This excludes them from standard context, not from chat history or the gallery.
 
-Для атомарной публикации используется авторизованный POST /api/v1/chats/:id/messages того же сервера с extra.hidden=true, пустым текстом и нативным вложением по image_id. Не снимайте флаг скрытия вручную. Скрытие исключает сообщение из стандартной сборки контекста, а не из истории или галереи.
+## Build and test
 
-## Сборка и тестирование
-`bun build backend.js frontend.js --outdir dist --target browser`
+```sh
+bun build backend.js frontend.js --outdir dist --target browser
+node --test test.mjs cancel.test.mjs frames.test.mjs planning.test.mjs
+node mobile.cjs
+```
 
-`node --test test.mjs cancel.test.mjs` и `node mobile.cjs` (playwright-core и Chrome). Мобильный тест использует тестовые адаптеры Spindle, без сети провайдеров. На телефоне проверьте одну картинку и следующий prompt preview перед серией.
+Mobile tests require Chrome and playwright-core and use test adapters, not live providers. Commit both built files under dist.
