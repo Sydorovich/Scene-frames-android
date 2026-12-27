@@ -4,5 +4,10 @@ const sent=[],draws=[];
 const api={plan:async()=> '["panorama","portrait"]', draw:async prompt=>{draws.push(prompt); return {imageId:prompt,mime:'image/png'}}, post:async body=>sent.push(body)};
 await illustrate(api,2,()=>true);
 assert.deepEqual(draws,['panorama','portrait']);
-assert.equal(sent.length,2);
-for (const [i,m] of sent.entries()) {assert.equal(m.extra.hidden,true);assert.equal(m.content,'');assert.equal(m.extra.attachments[0].image_id,draws[i])}
+assert.equal(sent.length,1);
+assert.equal(sent[0].extra.hidden,true);
+assert.equal(sent[0].content,'');
+assert.deepEqual(sent[0].extra.attachments.map(x=>x.image_id),draws);
+const partial=[];
+await assert.rejects(illustrate({...api,draw:async(prompt,i)=>{if(i)throw Error('interrupted');return {imageId:'first',mime:'image/png'}},post:async m=>partial.push(m)},2,()=>true),/interrupted/);
+assert.equal(partial.length,0);

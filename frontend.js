@@ -93,7 +93,10 @@ export function setup(ctx){
       },draw:(prompt,i)=>{note(`Frame ${i+1} / ${args.c.count}`);return call('draw',{...args,prompt})},post:async body=>{
         const response=await fetch('/api/v1/chats/'+encodeURIComponent(chatId)+'/messages',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
         if(!response.ok)throw Error('Posting: HTTP '+response.status);
-        const msg=await response.json();if(!msg.extra?.hidden||msg.extra.attachments?.[0]?.image_id!==body.extra.attachments[0].image_id)throw Error('Could not confirm the attachment was excluded from context');
+        const msg=await response.json();
+        const saved=msg.extra?.attachments,expected=body.extra.attachments;
+        if(msg.extra?.hidden!==true||saved?.length!==expected.length||expected.some((item,i)=>saved[i]?.image_id!==item.image_id))
+          throw Error('Could not confirm all frames were saved in order and excluded from context');
       }},args.c.count,active);
       if(active())note('Done');
     }catch(e){if(active())flash(e.message)}finally{busy=false}

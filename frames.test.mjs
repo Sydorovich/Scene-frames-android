@@ -4,7 +4,7 @@ import {illustrate} from './pipeline.mjs';
 async function check(text,want){
   const draws=[],posts=[];let calls=0;
   await illustrate({plan:async()=>{calls++;return text},draw:async prompt=>{draws.push(prompt);return {imageId:String(draws.length),mime:'image/png'}},post:async m=>posts.push(m)},want.length,()=>true);
-  assert.equal(calls,1);assert.deepEqual(draws,want);assert.equal(posts.length,want.length);assert(posts.every(m=>m.extra.hidden));
+  assert.equal(calls,1);assert.deepEqual(draws,want);assert.equal(posts.length,1);assert.equal(posts[0].extra.attachments.length,want.length);assert(posts.every(m=>m.extra.hidden));
 }
 test('raw single NovelAI prompt',()=>check('ballroom, warm light | guest | crowd',['ballroom, warm light | guest | crowd']));
 for(let n=1;n<=5;n++){

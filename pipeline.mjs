@@ -37,11 +37,13 @@ export async function illustrate(api,count,active){
   const text=await api.plan();
   if(!active())return;
   const prompts=parseFrames(text,count);
+  const attachments=[];
   for(const [i,prompt] of prompts.entries()){
     if(!active()) return;
     const {imageId,mime}=await api.draw(prompt,i);
     if(!active()) return;
     if(!imageId) throw Error('Lumiverse did not save the image');
-    await api.post({name:'Scene Frames',is_user:false,content:'',extra:{hidden:true,scene_frames:true,attachments:[{type:'image',image_id:imageId,mime_type:mime,original_filename:`scene-${i+1}.${mime.split('/')[1]}`}]}});
+    attachments.push({type:'image',image_id:imageId,mime_type:mime,original_filename:`scene-${i+1}.${mime.split('/')[1]}`});
   }
+  if(active())await api.post({name:'Scene Frames',is_user:false,content:'',extra:{hidden:true,scene_frames:true,attachments}});
 }

@@ -53,6 +53,7 @@ async function illustrate(api, count, active) {
   if (!active())
     return;
   const prompts = parseFrames(text, count);
+  const attachments = [];
   for (const [i, prompt] of prompts.entries()) {
     if (!active())
       return;
@@ -61,8 +62,10 @@ async function illustrate(api, count, active) {
       return;
     if (!imageId)
       throw Error("Lumiverse did not save the image");
-    await api.post({ name: "Scene Frames", is_user: false, content: "", extra: { hidden: true, scene_frames: true, attachments: [{ type: "image", image_id: imageId, mime_type: mime, original_filename: `scene-${i + 1}.${mime.split("/")[1]}` }] } });
+    attachments.push({ type: "image", image_id: imageId, mime_type: mime, original_filename: `scene-${i + 1}.${mime.split("/")[1]}` });
   }
+  if (active())
+    await api.post({ name: "Scene Frames", is_user: false, content: "", extra: { hidden: true, scene_frames: true, attachments } });
 }
 
 // frontend.js
@@ -273,8 +276,9 @@ function setup(ctx) {
         if (!response.ok)
           throw Error("Posting: HTTP " + response.status);
         const msg = await response.json();
-        if (!msg.extra?.hidden || msg.extra.attachments?.[0]?.image_id !== body.extra.attachments[0].image_id)
-          throw Error("Could not confirm the attachment was excluded from context");
+        const saved = msg.extra?.attachments, expected = body.extra.attachments;
+        if (msg.extra?.hidden !== true || saved?.length !== expected.length || expected.some((item, i) => saved[i]?.image_id !== item.image_id))
+          throw Error("Could not confirm all frames were saved in order and excluded from context");
       } }, args.c.count, active);
       if (active())
         note("Done");
